@@ -265,10 +265,11 @@ function renderClient(ir, pkg) {
   const out = [];
   out.push(header(ir));
   out.push('');
-  if (ir.service.description) {
-    out.push(pyDoc(ir.service.description));
-  }
-  out.push('"""HTTP client for the generated API."""');
+  // A single module docstring, so `from __future__` stays valid at the top.
+  const clientDoc = ir.service.description
+    ? `${ir.service.description}\n\nHTTP client for the generated API.`
+    : 'HTTP client for the generated API.';
+  out.push(pyDoc(clientDoc));
   out.push('from __future__ import annotations');
   out.push('');
   out.push('import base64');
