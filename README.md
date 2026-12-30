@@ -84,4 +84,10 @@ test/                            node:test suite (npm test)
 npm test
 ```
 
-The suite covers YAML parsing, IR building, validation errors, determinism across targets, target output snippets, diffs, docs, and the ZIP archive.
+The suite has three parts, and every one of them runs in CI (`.github/workflows/ci.yml`, Ubuntu with Node 22, Go 1.22, Python 3.11 and a global `tsc`):
+
+- `test/smoke.test.mjs` — the core library: YAML parsing, IR building, validation errors, determinism across targets, target output, diffs, docs and the ZIP archive.
+- `test/cli.test.mjs` — the CLI end to end: `generate` (files, `--docs`, `apigen.yaml` config, determinism, bad specs, unknown targets), `diff` (`--json`, `--fail-on-breaking`), `check` (`--json`, `--baseline` gating), `--help`/`--version` and exit codes.
+- `test/generated.test.mjs` — compiles the generated clients with their own toolchains: `python3 -m compileall` plus an import/runtime smoke test, `go build` and `go vet`, `tsc --strict --noEmit`, and a Node runtime test against a fake `fetch` that checks URLs, auth headers, query arrays, JSON bodies and `ApiError`. Each test skips itself when its toolchain is not installed.
+
+CI also runs `node bin/apigen.mjs check --spec examples/petstore.yaml` as a final gate.
