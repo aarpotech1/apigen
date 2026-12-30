@@ -144,7 +144,7 @@ test('typescript target emits typed client and models', () => {
   assert.match(client, /async getPetById\(params: GetPetByIdParams, options\?: RequestOptions\): Promise<Pet> \{/);
   assert.match(client, /const urlPath = `\/pets\/\$\{encodeURIComponent\(String\(params\.petId\)\)\}`;/);
   assert.match(client, /export interface GetPetByIdParams \{/);
-  assert.match(client, /headers\["X-API-Key"\] = String\(this\.auth\.apiKey\);/);
+  assert.match(client, /headers\["X-API-Key"\] = String\(apiKey\);/);
   assert.match(client, /if \(body !== undefined\) init\.body = JSON\.stringify\(body\);/);
   assert.match(client, /throw new ApiError\(response\.status, data,/);
   assert.match(files['src/index.ts'], /export \* from "\.\/client";/);

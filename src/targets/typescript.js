@@ -382,22 +382,25 @@ function renderClient(ir, clientLocals) {
       const scheme = schemeByName.get(schemeName);
       if (!scheme) continue;
       const ident = authIdentOf(schemeName);
+      const readCredential = [
+        `const ${ident} = this.auth.${ident};`,
+        `if (!${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`,
+      ];
       if (scheme.type === 'http' && scheme.scheme === 'basic') {
-        lines.push(`const ${ident} = this.auth.${ident};`);
-        lines.push(`if (!${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`);
+        lines.push(...readCredential);
         lines.push(`headers["Authorization"] = "Basic " + base64Encode(\`\${${ident}.username}:\${${ident}.password}\`);`);
       } else if (scheme.type === 'apiKey' && scheme.in === 'query') {
-        lines.push(`if (!this.auth.${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`);
-        lines.push(`query.set(${JSON.stringify(scheme.paramName)}, String(this.auth.${ident}));`);
+        lines.push(...readCredential);
+        lines.push(`query.set(${JSON.stringify(scheme.paramName)}, String(${ident}));`);
       } else if (scheme.type === 'apiKey' && scheme.in === 'cookie') {
-        lines.push(`if (!this.auth.${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`);
-        lines.push(`cookies.push(${JSON.stringify(scheme.paramName)} + "=" + String(this.auth.${ident}));`);
+        lines.push(...readCredential);
+        lines.push(`cookies.push(${JSON.stringify(scheme.paramName)} + "=" + String(${ident}));`);
       } else if (scheme.type === 'apiKey') {
-        lines.push(`if (!this.auth.${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`);
-        lines.push(`headers[${JSON.stringify(scheme.paramName)}] = String(this.auth.${ident});`);
+        lines.push(...readCredential);
+        lines.push(`headers[${JSON.stringify(scheme.paramName)}] = String(${ident});`);
       } else {
-        lines.push(`if (!this.auth.${ident}) throw new Error('Missing credentials for security scheme "${schemeName}"');`);
-        lines.push(`headers["Authorization"] = \`Bearer \${this.auth.${ident}}\`;`);
+        lines.push(...readCredential);
+        lines.push(`headers["Authorization"] = \`Bearer \${${ident}}\`;`);
       }
     }
 
