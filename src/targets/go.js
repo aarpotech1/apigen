@@ -613,7 +613,7 @@ function renderClient(ir, pkg) {
     } else {
       lines.push(`var out ${response.goType}`);
       lines.push(`if err := c.do(${callArgs.join(', ')}, &out); err != nil {`);
-      lines.push('\treturn nil, err');
+      lines.push('\treturn out, err');
       lines.push('}');
       lines.push('return out, nil');
     }
