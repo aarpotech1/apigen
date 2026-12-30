@@ -1,0 +1,269 @@
+openapi: 3.1.0
+info:
+  title: Petstore
+  version: 1.0.0
+  description: A small example API used to try out apigen. It has pagination, auth, unions and a composed schema.
+
+servers:
+  - url: https://api.petstore.example/v1
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: pets
+
+paths:
+  /pets:
+    get:
+      operationId: listPets
+      summary: List pets
+      description: Returns pets, newest first.
+      tags: [pets]
+      parameters:
+        - name: limit
+          in: query
+          description: Maximum number of pets to return.
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PetStatus'
+        - name: tags
+          in: query
+          description: Filter by tag (repeatable).
+          schema:
+            type: array
+            items:
+              type: string
+      responses:
+        '200':
+          description: A page of pets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pet'
+        default:
+          description: Unexpected error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      operationId: createPet
+      summary: Create a pet
+      tags: [pets]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPet'
+      responses:
+        '201':
+          description: The created pet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        default:
+          description: Unexpected error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /pets/{petId}:
+    get:
+      operationId: getPetById
+      summary: Get a pet by id
+      tags: [pets]
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          description: Numeric id of the pet.
+          schema:
+            type: integer
+            format: int64
+        - name: X-Request-Id
+          in: header
+          description: Correlation id for tracing.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: The pet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+        '404':
+          description: No pet with that id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      operationId: deletePet
+      summary: Delete a pet
+      deprecated: true
+      tags: [pets]
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Deleted.
+
+  /search:
+    get:
+      operationId: search
+      summary: Search pets and their owners
+      description: Returns matching pets or owners. The `apiKey` scheme is accepted as an alternative to the bearer token.
+      security:
+        - apiKey: []
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matches.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchResult'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: OAuth2 bearer token issued by the Petstore console.
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Static key for server-to-server calls.
+    basicAuth:
+      type: http
+      scheme: basic
+
+  schemas:
+    PetStatus:
+      type: string
+      description: Where a pet is in the adoption process.
+      enum: [available, pending, sold]
+
+    Pet:
+      type: object
+      description: A pet listed for adoption.
+      required: [id, name, status]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+          description: Display name.
+        status:
+          $ref: '#/components/schemas/PetStatus'
+        tags:
+          type: array
+          items:
+            type: string
+        owner:
+          description: Current owner, if any.
+          oneOf:
+            - $ref: '#/components/schemas/User'
+            - type: 'null'
+        metadata:
+          type: object
+          additionalProperties:
+            type: string
+          description: Free-form attributes.
+        createdAt:
+          type: string
+          format: date-time
+          readOnly: true
+
+    NewPet:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          description: Display name.
+        status:
+          $ref: '#/components/schemas/PetStatus'
+        tags:
+          type: array
+          items:
+            type: string
+
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        address:
+          $ref: '#/components/schemas/Address'
+
+    Address:
+      type: object
+      properties:
+        street:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+
+    Dog:
+      description: A pet that happens to be a dog.
+      allOf:
+        - $ref: '#/components/schemas/Pet'
+        - type: object
+          required: [breed]
+          properties:
+            breed:
+              type: string
+            goodBoy:
+              type: boolean
+              default: true
+
+    SearchResult:
+      description: Either a pet or an owner.
+      oneOf:
+        - $ref: '#/components/schemas/Pet'
+        - $ref: '#/components/schemas/User'
+
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: integer
+        message:
+          type: string

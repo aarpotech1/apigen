@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>apigen — API code generator</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">{ }</span>
+        <div>
+          <h1>apigen</h1>
+          <p>OpenAPI → typed client libraries</p>
+        </div>
+      </div>
+      <button id="example-btn" class="btn ghost" type="button">Load example</button>
+    </header>
+
+    <main class="layout">
+      <section class="panel input-panel">
+        <div class="panel-head">
+          <h2>1 · API spec</h2>
+          <label class="file-btn">
+            Upload
+            <input id="file-input" type="file" accept=".yaml,.yml,.json,application/json,text/yaml" hidden />
+          </label>
+        </div>
+        <textarea id="spec-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste an OpenAPI 3.x spec here (YAML or JSON)…"></textarea>
+        <div id="input-diagnostics" class="input-diagnostics" hidden></div>
+
+        <div class="options">
+          <fieldset>
+            <legend>2 · Targets</legend>
+            <label class="check"><input type="checkbox" name="target" value="typescript" checked /> TypeScript</label>
+            <label class="check"><input type="checkbox" name="target" value="python" /> Python</label>
+            <label class="check"><input type="checkbox" name="target" value="go" /> Go</label>
+          </fieldset>
+          <label class="pkg">
+            3 · Package name
+            <input id="package-input" type="text" placeholder="optional" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="generate-btn" class="btn primary" type="button">Generate</button>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="files" type="button">Files</button>
+          <button class="tab" data-tab="docs" type="button">Docs</button>
+          <button class="tab" data-tab="diff" type="button">Diff</button>
+          <button class="tab" data-tab="diagnostics" type="button">
+            Diagnostics <span id="diag-count" class="badge" hidden></span>
+          </button>
+        </div>
+
+        <div class="tab-body">
+          <div id="tab-files" class="tab-pane active">
+            <div class="files-layout">
+              <aside id="file-tree" class="file-tree"></aside>
+              <div class="code-view">
+                <div class="code-head">
+                  <span id="file-path" class="file-path">—</span>
+                  <div class="code-actions">
+                    <button id="copy-btn" class="btn small ghost" type="button">Copy</button>
+                    <button id="download-btn" class="btn small primary" type="button">Download .zip</button>
+                  </div>
+                </div>
+                <pre id="code-output" class="code"><code id="code-text"></code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div id="tab-docs" class="tab-pane">
+            <div id="docs-output" class="docs"></div>
+          </div>
+
+          <div id="tab-diff" class="tab-pane">
+            <p class="hint">Paste a previous version of the spec to compare it with the current one.</p>
+            <textarea id="diff-old" class="diff-input" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Previous spec (YAML or JSON)…"></textarea>
+            <div class="actions">
+              <button id="diff-btn" class="btn primary" type="button">Compare</button>
+            </div>
+            <div id="diff-result" class="diff-result"></div>
+          </div>
+
+          <div id="tab-diagnostics" class="tab-pane">
+            <ul id="diag-list" class="diag-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
